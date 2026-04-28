@@ -203,23 +203,160 @@ class Config:
     END2END_VIDEO_DIR = "data/videos/"
     
     # ==========================================================================
+    # 红外光谱穿透+深度特征重建融合架构配置
+    # ==========================================================================
+    # 特点: 利用长春2026年智能座舱普遍配备的近红外(NIR)摄像头，
+    #       实现真正物理意义上的"墨镜穿透"。
+    #
+    # 核心技术:
+    #   1. 近红外(NIR)摄像头: 捕捉眼部血管热辐射特征
+    #   2. CycleGAN: 将NIR图像翻译为可见光域图像，重建眼睑轮廓
+    #   3. ViT-LSTM: 替代光流，预测眼睑运动的时空特征
+    #
+    # 优势:
+    #   - 物理穿透: NIR光可穿透深色墨镜
+    #   - 不依赖可见光纹理: 利用血管热辐射特征
+    #   - ViT-LSTM替代光流: 端到端学习时空特征
+    #   - 对光照不敏感: 强光/低光环境都鲁棒
+    # ==========================================================================
+    
+    # 是否启用NIR穿透架构
+    # 可选: True (启用), False (禁用，使用传统方法)
+    NIR_PENETRATION_ENABLED = False  # 默认禁用，需要配置NIR摄像头
+    
+    # NIR摄像头配置
+    # 如果有独立的NIR摄像头，设置其索引；否则使用主摄像头
+    NIR_CAMERA_INDEX = None  # None表示使用主摄像头，或设置为独立摄像头索引如 1
+    
+    # 图像尺寸配置
+    NIR_IMG_SIZE = 64  # NIR图像处理尺寸
+    
+    # ========== 模型选择配置 ==========
+    
+    # 是否使用CycleGAN进行NIR→可见光翻译
+    # 可选: True (使用GAN翻译), False (使用轻量级颜色映射)
+    NIR_USE_GAN = False  # 默认禁用，需要预训练GAN模型
+    
+    # 是否使用ViT-LSTM进行时序预测
+    # 可选: True (使用ViT-LSTM替代光流), False (使用传统光流方法)
+    NIR_USE_VIT_LSTM = False  # 默认禁用，需要预训练模型
+    
+    # ========== 模型路径配置 ==========
+    
+    # CycleGAN模型目录
+    # 目录下应包含:
+    #   - G_NIR_to_Visible.pth
+    #   - G_Visible_to_NIR.pth
+    #   - D_NIR.pth (可选)
+    #   - D_Visible.pth (可选)
+    NIR_GAN_MODEL_DIR = "models/nir_gan/"
+    
+    # ViT-LSTM模型路径
+    NIR_VIT_LSTM_MODEL_PATH = "models/nir_vit_lstm/vit_lstm_model.pth"
+    
+    # ========== 预处理配置 ==========
+    
+    # 非局部均值去噪参数
+    NIR_NLMD_H = 10.0
+    NIR_NLMD_TEMPLATE_WINDOW = 7
+    NIR_NLMD_SEARCH_WINDOW = 21
+    
+    # CLAHE参数
+    NIR_CLAHE_CLIP_LIMIT = 2.0
+    NIR_CLAHE_GRID_SIZE = 8
+    
+    # 血管增强参数
+    NIR_VESSEL_SIGMA_START = 1.0
+    NIR_VESSEL_SIGMA_END = 4.0
+    NIR_VESSEL_SIGMA_STEP = 0.5
+    
+    # 高斯金字塔层数
+    NIR_PYRAMID_LEVELS = 3
+    
+    # ========== 穿透状态检测配置 ==========
+    
+    # 血管响应阈值（判断是否穿透成功）
+    NIR_VESSEL_RESPONSE_THRESHOLD = 0.3
+    
+    # 亮度阈值（判断墨镜类型）
+    NIR_BRIGHTNESS_THRESHOLD_DARK = 100
+    NIR_BRIGHTNESS_THRESHOLD_TRANSPARENT = 150
+    
+    # 对比度阈值
+    NIR_CONTRAST_THRESHOLD_LOW = 20
+    NIR_CONTRAST_THRESHOLD_HIGH = 40
+    
+    # 边缘密度阈值
+    NIR_EDGE_DENSITY_THRESHOLD = 0.05
+    
+    # ========== 睁开程度阈值（兼容传统EAR系统） ==========
+    
+    # 睁开程度阈值（0.0-1.0）
+    # 对应传统EAR的映射:
+    #   0.0 (完全闭合) -> ~0.10
+    #   0.5 (半睁) -> ~0.22
+    #   1.0 (完全睁开) -> ~0.35
+    NIR_OPENNESS_THRESHOLD_CLOSED = 0.30  # 低于此值视为闭合
+    NIR_OPENNESS_THRESHOLD_OPEN = 0.60    # 高于此值视为睁开
+    # 中间值视为半睁
+    
+    # ========== 眨眼检测配置 ==========
+    
+    # 眨眼置信度阈值
+    NIR_BLINK_CONFIDENCE_THRESHOLD = 0.5
+    
+    # 垂直运动比率阈值（判断眨眼）
+    NIR_BLINK_VERTICAL_RATIO = 2.0
+    
+    # ========== 平滑配置 ==========
+    
+    # 睁开程度平滑因子（指数移动平均）
+    NIR_OPENNESS_SMOOTHING = 0.7
+    
+    # 状态平滑帧数
+    NIR_STATE_SMOOTH_FRAMES = 3
+    
+    # ========== 序列配置 ==========
+    
+    # ViT-LSTM序列长度
+    NIR_VIT_LSTM_SEQUENCE_LENGTH = 16
+    
+    # 历史记录长度
+    NIR_HISTORY_LENGTH = 100
+    
+    # ==========================================================================
     # 系统架构对比
     # ==========================================================================
     # 规则驱动 (Rule-Based):
     #   - 特征提取: 硬编码（EAR、PERCLOS、MAR等）
     #   - 分类: 规则评分
     #   - 优点: 可解释性强、无需训练
-    #   - 缺点: 固定阈值、适应性差
+    #   - 缺点: 固定阈值、适应性差、墨镜失效
     #
     # 数据驱动 (Data-Driven):
     #   - 特征提取: 硬编码特征
     #   - 分类: LSTM/GRU
     #   - 优点: 学习时序模式、个性化适配
-    #   - 缺点: 仍依赖手工特征
+    #   - 缺点: 仍依赖手工特征、墨镜失效
     #
     # 端到端 (End-to-End):
     #   - 特征提取: CNN自动学习纹理特征
     #   - 分类: CNN-LSTM
     #   - 优点: 像素直接映射、自动特征、鲁棒性强
-    #   - 缺点: 需要大量数据、可解释性弱、计算量大
+    #   - 缺点: 需要大量数据、可解释性弱、计算量大、墨镜失效
+    #
+    # NIR穿透架构 (NIR Penetration - 本项目新增):
+    #   - 摄像头: 近红外(NIR)摄像头
+    #   - 特征来源: 血管热辐射特征
+    #   - 图像翻译: CycleGAN (NIR → Visible)
+    #   - 时序预测: ViT-LSTM (替代光流)
+    #   - 优点: 
+    #       * 物理穿透深色墨镜
+    #       * 不依赖可见光纹理
+    #       * 对光照不敏感（强光/低光都鲁棒）
+    #       * ViT-LSTM端到端学习时空特征
+    #   - 缺点:
+    #       * 需要NIR摄像头硬件
+    #       * 预训练模型效果依赖训练数据
+    #       * 计算量较大（可选轻量级方案）
     # ==========================================================================

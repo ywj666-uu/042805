@@ -44,3 +44,75 @@ tqdm>=4.60.0
 #   - torch>=1.10.0 (已包含)
 #   - torchvision>=0.11.0 (已包含)
 # ===============================
+
+# ============================================================================
+# 红外光谱穿透+深度特征重建融合架构依赖
+# ============================================================================
+# 核心依赖 (已包含在上面):
+#   - opencv-python>=4.5.0: 图像处理、光流、边缘检测
+#   - torch>=1.10.0: ViT、LSTM、GAN等深度学习模型
+#   - torchvision>=0.11.0: 图像变换、预训练模型
+#   - numpy>=1.19.0: 矩阵运算、数值计算
+#   - Pillow>=8.0.0: 图像IO
+#
+# 子模块说明:
+# ----------------------------------------------------------------------------
+# 1. NIR预处理模块 (src/nir_preprocessing.py):
+#    - 非局部均值去噪: cv2.fastNlMeansDenoising
+#    - CLAHE对比度增强: cv2.createCLAHE
+#    - 多尺度血管增强: Hessian矩阵、高斯金字塔
+#    - 轻量级颜色映射: NIR→RGB模拟
+#
+# 2. CycleGAN翻译模块 (src/cyclegan_nir_to_visible.py):
+#    - 生成器: ResNet-9架构 (encoder + residual blocks + decoder)
+#    - 判别器: 70x70 PatchGAN (LSGAN损失)
+#    - 损失函数: GAN Loss + Cycle Consistency Loss + Identity Loss
+#    - 优化器: Adam
+#
+# 3. ViT-LSTM预测模块 (src/vit_lstm_predictor.py):
+#    - Vision Transformer:
+#      * Patch嵌入 + 位置嵌入
+#      * 多层Transformer Block (多头注意力 + MLP)
+#      * 分类token输出
+#    - LSTM:
+#      * 多层LSTM (可选双向)
+#      * 捕捉时序动态
+#    - 多任务输出头:
+#      * 分类头: 眼睛状态 (UNKNOWN/OPEN/CLOSED/BLINKING)
+#      * 回归头: 睁开程度 (0.0-1.0)
+#      * 检测头: 眨眼概率
+#    - 轻量级替代: 光流法 (Lucas-Kanade)
+#
+# 4. 融合架构主模块 (src/nir_penetration_architecture.py):
+#    - NIRSunglassPenetrator: 整合所有子模块
+#    - 穿透状态检测: 基于亮度、对比度、边缘密度、血管响应
+#    - 等价EAR计算: 兼容传统系统
+#    - 可视化器: 结果绘制、对比视图
+#
+# 硬件要求:
+# ----------------------------------------------------------------------------
+# - NIR摄像头: 近红外摄像头（波长850nm-940nm）
+#   * 可穿透深色墨镜
+#   * 捕捉血管热辐射特征
+#   * 对光照不敏感
+#
+# - GPU: 推荐使用CUDA支持的GPU
+#   * ViT和GAN推理需要GPU加速
+#   * CPU也可运行（较慢）
+#
+# 预训练模型 (可选但推荐):
+# ----------------------------------------------------------------------------
+# CycleGAN模型:
+#   - models/nir_gan/G_NIR_to_Visible.pth: NIR→可见光生成器
+#   - models/nir_gan/G_Visible_to_NIR.pth: 可见光→NIR生成器
+#   - models/nir_gan/D_NIR.pth: NIR判别器（可选）
+#   - models/nir_gan/D_Visible.pth: 可见光判别器（可选）
+#
+# ViT-LSTM模型:
+#   - models/nir_vit_lstm/vit_lstm_model.pth: 时序预测模型
+#
+# 无预训练模型时:
+#   - 使用轻量级替代方案
+#   - NIR预处理 + 传统光流法
+#   - 基于对比度、亮度、边缘密度的估计
+# ============================================================================
