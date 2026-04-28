@@ -9,6 +9,15 @@ class Config:
     FACE_DETECTION_CONFIDENCE = 0.5
     FACE_LANDMARKS_CONFIDENCE = 0.5
     
+    # 人脸检测器后端选择
+    # 可选: 'mediapipe' (默认, 468点, 轻量高效)
+    #       'mtcnn' (5点, 需要facenet-pytorch)
+    #       'retinaface' (更精确, 需要额外配置)
+    FACE_DETECTOR_BACKEND = 'mediapipe'
+    
+    # MTCNN特定设置
+    MTCNN_MIN_FACE_SIZE = 20
+    
     # 眼睛闭合度检测设置
     EYE_AR_THRESHOLD = 0.25  # 眼睛纵横比阈值
     EYE_AR_CONSEC_FRAMES = 48  # 连续闭眼帧数
@@ -51,8 +60,44 @@ class Config:
     MODEL_PATH = "models/"
     MODEL_FILENAME = "fatigue_classifier.pth"
     
+    # 深度学习模型设置
+    # 运行模式: 'rule' (规则驱动), 'deep' (数据驱动), 'hybrid' (混合)
+    RUN_MODE = 'rule'  # 默认使用规则驱动模式，向后兼容
+    
+    # LSTM/GRU模型参数
+    SEQUENCE_LENGTH = 60      # 序列长度（帧数）
+    TEMPORAL_FEATURE_DIM = 16  # 时序特征维度
+    STEP_SIZE = 30             # 滑动窗口步长
+    
+    # 模型架构参数
+    MODEL_TYPE = 'LSTMClassifier'  # 可选: LSTMClassifier, GRUClassifier, LSTMAttentionClassifier, BiLSTMClassifier
+    HIDDEN_SIZE = 128
+    NUM_LAYERS = 2
+    DROPOUT = 0.3
+    NUM_CLASSES = 4
+    
+    # 推理设置
+    DEEP_PREDICTION_INTERVAL = 10  # 每N帧更新一次深度学习预测（降低延迟）
+    
     # 特征提取设置
-    FEATURE_DIMENSION = 64  # 特征向量维度
+    FEATURE_DIMENSION = 64  # 特征向量维度（传统特征提取器）
+    
+    # 训练设置
+    TRAIN_NUM_EPOCHS = 50
+    TRAIN_BATCH_SIZE = 32
+    TRAIN_LEARNING_RATE = 1e-3
+    TRAIN_WEIGHT_DECAY = 1e-5
+    TRAIN_OPTIMIZER = 'adam'  # 可选: adam, adamw, sgd
+    EARLY_STOPPING_PATIENCE = 10
+    
+    # 数据划分比例
+    TRAIN_RATIO = 0.7
+    VAL_RATIO = 0.15
+    TEST_RATIO = 0.15
+    
+    # 数据增强
+    USE_DATA_AUGMENTATION = True
+    USE_CLASS_WEIGHTS = False  # 是否使用类别权重处理不平衡
     
     # 显示设置
     SHOW_LANDMARKS = True
