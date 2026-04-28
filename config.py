@@ -345,7 +345,7 @@ class Config:
     #   - 优点: 像素直接映射、自动特征、鲁棒性强
     #   - 缺点: 需要大量数据、可解释性弱、计算量大、墨镜失效
     #
-    # NIR穿透架构 (NIR Penetration - 本项目新增):
+    # NIR穿透架构 (NIR Penetration):
     #   - 摄像头: 近红外(NIR)摄像头
     #   - 特征来源: 血管热辐射特征
     #   - 图像翻译: CycleGAN (NIR → Visible)
@@ -359,4 +359,249 @@ class Config:
     #       * 需要NIR摄像头硬件
     #       * 预训练模型效果依赖训练数据
     #       * 计算量较大（可选轻量级方案）
+    # ==========================================================================
+    
+    # ==========================================================================
+    # 多光谱融合感知+环境自适应推理架构配置
+    # ==========================================================================
+    # 特点: 针对长春昼夜温差大、光照变化剧烈的特殊环境，
+    #       实现双流输入+Cross-Attention融合+环境感知门控的完整解决方案。
+    #
+    # 核心升级:
+    #   1. 双流输入: 可见光+NIR双摄像头同步捕获
+    #   2. Cross-Attention融合: 动态权重融合两路特征
+    #      - 强光下: 侧重NIR热辐射特征
+    #      - 暗光下: 侧重可见光纹理特征
+    #   3. 环境感知门控: 根据光照/时间动态调整阈值
+    # ==========================================================================
+    
+    # 是否启用多光谱融合架构
+    # 可选: True (启用), False (禁用，使用传统或NIR架构)
+    MULTI_SPECTRAL_ENABLED = False  # 默认禁用，需要双光谱摄像头硬件
+    
+    # ========== 双光谱摄像头配置 ==========
+    
+    # 可见光摄像头索引
+    MULTI_SPECTRAL_VISIBLE_CAMERA_INDEX = 0
+    
+    # NIR近红外摄像头索引
+    MULTI_SPECTRAL_NIR_CAMERA_INDEX = 1
+    
+    # 帧分辨率
+    MULTI_SPECTRAL_FRAME_WIDTH = 640
+    MULTI_SPECTRAL_FRAME_HEIGHT = 480
+    
+    # 模型输入图像大小
+    MULTI_SPECTRAL_IMG_SIZE = 64
+    
+    # ========== 传感器配置 ==========
+    
+    # 光照传感器类型
+    # 可选: 'simulated' (模拟，根据时间), 'bh1750' (硬件BH1750), 'tsl2561' (硬件TSL2561), 'camera' (从摄像头估计)
+    MULTI_SPECTRAL_SENSOR_TYPE = 'simulated'
+    
+    # 是否使用光照传感器
+    MULTI_SPECTRAL_USE_ILLUMINATION_SENSOR = True
+    
+    # 光照传感器I2C地址（硬件传感器用）
+    MULTI_SPECTRAL_SENSOR_I2C_ADDRESS = 0x23
+    
+    # ========== 模型选择配置 ==========
+    
+    # 是否使用Cross-Attention融合
+    # 可选: True (使用深度融合), False (使用简单加权融合)
+    MULTI_SPECTRAL_USE_CROSS_ATTENTION = True
+    
+    # 是否使用环境感知门控
+    # 可选: True (动态调整阈值), False (使用静态阈值)
+    MULTI_SPECTRAL_USE_ENVIRONMENTAL_GATING = True
+    
+    # 是否使用可学习融合权重
+    # 可选: True (根据特征学习权重), False (仅使用光照映射)
+    MULTI_SPECTRAL_USE_LEARNABLE_FUSION = True
+    
+    # ========== 模型路径配置 ==========
+    
+    # Cross-Attention融合模型路径
+    MULTI_SPECTRAL_FUSION_MODEL_PATH = "models/multi_spectral/fusion_model.pth"
+    
+    # 门控网络模型路径（可选）
+    MULTI_SPECTRAL_GATING_MODEL_PATH = "models/multi_spectral/gating_model.pth"
+    
+    # ========== Cross-Attention模型参数 ==========
+    
+    # ViT参数
+    MULTI_SPECTRAL_VIT_PATCH_SIZE = 8
+    MULTI_SPECTRAL_VIT_EMBED_DIM = 256
+    MULTI_SPECTRAL_VIT_DEPTH = 4
+    MULTI_SPECTRAL_VIT_NUM_HEADS = 8
+    
+    # Dropout
+    MULTI_SPECTRAL_DROPOUT = 0.1
+    
+    # ========== 环境感知门控参数 ==========
+    
+    # 适应速率（越大越快适应）
+    MULTI_SPECTRAL_ADAPTATION_RATE = 0.3
+    
+    # 历史窗口大小
+    MULTI_SPECTRAL_HISTORY_WINDOW = 100
+    
+    # ========== 基础阈值配置（环境门控会动态调整这些值） ==========
+    
+    # 眼睛闭合/睁开基础阈值
+    MULTI_SPECTRAL_BASE_THRESHOLD_CLOSED = 0.30
+    MULTI_SPECTRAL_BASE_THRESHOLD_OPEN = 0.60
+    
+    # 眨眼基础置信度阈值
+    MULTI_SPECTRAL_BASE_BLINK_THRESHOLD = 0.5
+    
+    # PERCLOS基础阈值
+    MULTI_SPECTRAL_BASE_PERCLOS_THRESHOLD = 0.3
+    
+    # 疲劳分数基础阈值
+    MULTI_SPECTRAL_BASE_FATIGUE_THRESHOLD = 2.0
+    
+    # ========== 环境自适应调整幅度 ==========
+    
+    # 暗光环境调整
+    # 人眼可能半睁适应黑暗，降低阈值
+    MULTI_SPECTRAL_DARK_THRESHOLD_CLOSED = 0.25   # 闭合阈值降低
+    MULTI_SPECTRAL_DARK_THRESHOLD_OPEN = 0.55     # 睁开阈值降低
+    MULTI_SPECTRAL_DARK_BLINK_THRESHOLD = 0.6     # 眨眼置信度提高（图像噪声大）
+    MULTI_SPECTRAL_DARK_VISIBLE_WEIGHT = 0.7       # 可见光权重
+    MULTI_SPECTRAL_DARK_NIR_WEIGHT = 0.3           # NIR权重
+    MULTI_SPECTRAL_DARK_ADAPTATION_FACTOR = 0.8    # 灵敏度降低
+    
+    # 低光环境调整
+    MULTI_SPECTRAL_LOW_THRESHOLD_CLOSED = 0.28
+    MULTI_SPECTRAL_LOW_THRESHOLD_OPEN = 0.58
+    MULTI_SPECTRAL_LOW_BLINK_THRESHOLD = 0.55
+    MULTI_SPECTRAL_LOW_VISIBLE_WEIGHT = 0.6
+    MULTI_SPECTRAL_LOW_NIR_WEIGHT = 0.4
+    MULTI_SPECTRAL_LOW_ADAPTATION_FACTOR = 0.9
+    
+    # 正常光照环境（使用基础值）
+    MULTI_SPECTRAL_NORMAL_VISIBLE_WEIGHT = 0.5
+    MULTI_SPECTRAL_NORMAL_NIR_WEIGHT = 0.5
+    MULTI_SPECTRAL_NORMAL_ADAPTATION_FACTOR = 1.0
+    
+    # 明亮环境调整
+    # 可能眯眼，提高阈值
+    MULTI_SPECTRAL_BRIGHT_THRESHOLD_CLOSED = 0.35   # 闭合阈值提高
+    MULTI_SPECTRAL_BRIGHT_THRESHOLD_OPEN = 0.65     # 睁开阈值提高
+    MULTI_SPECTRAL_BRIGHT_BLINK_THRESHOLD = 0.45    # 眨眼置信度降低（强光下频繁眨眼）
+    MULTI_SPECTRAL_BRIGHT_VISIBLE_WEIGHT = 0.3       # 可见光权重降低
+    MULTI_SPECTRAL_BRIGHT_NIR_WEIGHT = 0.7           # NIR权重提高
+    MULTI_SPECTRAL_BRIGHT_ADAPTATION_FACTOR = 1.1    # 灵敏度提高
+    
+    # 极端强光环境调整
+    MULTI_SPECTRAL_EXTREME_THRESHOLD_CLOSED = 0.40   # 闭合阈值显著提高
+    MULTI_SPECTRAL_EXTREME_THRESHOLD_OPEN = 0.70     # 睁开阈值显著提高
+    MULTI_SPECTRAL_EXTREME_BLINK_THRESHOLD = 0.40    # 眨眼置信度进一步降低
+    MULTI_SPECTRAL_EXTREME_VISIBLE_WEIGHT = 0.1       # 可见光权重极低（过曝）
+    MULTI_SPECTRAL_EXTREME_NIR_WEIGHT = 0.9           # NIR权重极高
+    MULTI_SPECTRAL_EXTREME_ADAPTATION_FACTOR = 1.2    # 灵敏度显著提高
+    
+    # ========== 时间段疲劳敏感性调整 ==========
+    # 夜间驾驶更容易疲劳，降低疲劳阈值
+    
+    # 夜间时间段 (20:00 - 06:00)
+    MULTI_SPECTRAL_NIGHT_PERCLOS_THRESHOLD = 0.25     # PERCLOS阈值降低
+    MULTI_SPECTRAL_NIGHT_FATIGUE_THRESHOLD = 1.5      # 疲劳阈值降低
+    
+    # 黎明/黄昏时间段 (06:00-08:00, 18:00-20:00)
+    MULTI_SPECTRAL_TRANSITION_PERCLOS_THRESHOLD = 0.28
+    MULTI_SPECTRAL_TRANSITION_FATIGUE_THRESHOLD = 1.8
+    
+    # 白天时间段 (其他时间)
+    MULTI_SPECTRAL_DAY_PERCLOS_THRESHOLD = 0.30
+    MULTI_SPECTRAL_DAY_FATIGUE_THRESHOLD = 2.0
+    
+    # ========== 平滑配置 ==========
+    
+    # 睁开程度平滑因子
+    MULTI_SPECTRAL_OPENNESS_SMOOTHING = 0.7
+    
+    # 阈值平滑因子
+    MULTI_SPECTRAL_THRESHOLD_SMOOTHING = 0.3
+    
+    # ========== 对齐配置 ==========
+    
+    # 图像对齐方法
+    # 可选: 'homography' (单应性), 'affine' (仿射), 'translation' (平移)
+    MULTI_SPECTRAL_ALIGN_METHOD = 'homography'
+    
+    # 最大特征点数
+    MULTI_SPECTRAL_ALIGN_MAX_FEATURES = 500
+    
+    # ========== 光照强度到条件的映射（lux） ==========
+    # 这些值会被光照传感器使用
+    
+    # 暗光阈值（夜间）
+    MULTI_SPECTRAL_LUX_DARK = 50
+    
+    # 低光阈值（黄昏/黎明）
+    MULTI_SPECTRAL_LUX_LOW = 500
+    
+    # 正常光照阈值（室内/阴天）
+    MULTI_SPECTRAL_LUX_NORMAL = 5000
+    
+    # 明亮阈值（晴天室外）
+    MULTI_SPECTRAL_LUX_BRIGHT = 50000
+    
+    # 超过此值为极端强光（直射阳光）
+    MULTI_SPECTRAL_LUX_EXTREME = 100000
+    
+    # ========== 特征融合权重映射（基于光照评分0.0-1.0） ==========
+    # 这些值定义了不同光照评分下的模态权重
+    
+    # 光照评分 -> 可见光权重映射
+    # 评分0.0(最暗) -> 0.7
+    # 评分0.5(正常) -> 0.5
+    # 评分1.0(最亮) -> 0.1
+    MULTI_SPECTRAL_WEIGHT_MAPPING_VISIBLE = {
+        0.0: 0.7,
+        0.25: 0.65,
+        0.5: 0.5,
+        0.75: 0.3,
+        1.0: 0.1
+    }
+    
+    # ========== 架构总览 ==========
+    #
+    # 多光谱融合感知架构层次:
+    # ┌─────────────────────────────────────────────────────────────┐
+    # │ Level 5: 决策层 (Decision Layer)                              │
+    # │   - EnvironmentalDecisionMaker                                │
+    # │   - 眼睛状态决策、疲劳状态决策                                  │
+    # └─────────────────────────────────────────────────────────────┘
+    #                              │
+    # ┌─────────────────────────────────────────────────────────────┐
+    # │ Level 4: 环境感知门控层 (Environmental Gating Layer)          │
+    # │   - EnvironmentalGating                                       │
+    # │   - 光照传感器、环境状态估计、动态阈值调整                      │
+    # └─────────────────────────────────────────────────────────────┘
+    #                              │
+    # ┌─────────────────────────────────────────────────────────────┐
+    # │ Level 3: Cross-Attention融合层                               │
+    # │   - CrossAttentionFusionNetwork                              │
+    # │   - DualStreamViT、CrossAttentionTransformerBlock            │
+    # │   - DynamicFusionLayer                                       │
+    # └─────────────────────────────────────────────────────────────┘
+    #                              │
+    # ┌─────────────────────────────────────────────────────────────┐
+    # │ Level 2: 预处理与对齐层                                       │
+    # │   - DualSpectralPreprocessor                                 │
+    # │   - DualSpectralAligner                                      │
+    # │   - 低光增强、NIR增强、图像对齐                                │
+    # └─────────────────────────────────────────────────────────────┘
+    #                              │
+    # ┌─────────────────────────────────────────────────────────────┐
+    # │ Level 1: 输入层 (Input Layer)                                │
+    # │   - DualSpectralCameraManager                                │
+    # │   - 可见光摄像头 + NIR摄像头同步捕获                          │
+    # │   - IlluminationSensor                                       │
+    # └─────────────────────────────────────────────────────────────┘
+    #
     # ==========================================================================
