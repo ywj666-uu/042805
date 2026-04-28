@@ -121,3 +121,105 @@ class Config:
     # 测试设置
     TEST_MODE = False  # 测试模式，使用视频文件而不是摄像头
     TEST_VIDEO_PATH = "test_videos/"
+    
+    # ==========================================================================
+    # 端到端像素级检测架构配置 (End-to-End Pixel-Level Detection)
+    # ==========================================================================
+    # 特点: 不使用硬编码特征（EAR、PERCLOS等），CNN自动学习纹理特征，
+    #       LSTM自动学习时序特征，实现从原始像素到疲劳状态的直接映射。
+    
+    # 端到端检测器选择
+    # 可选: 'mtcnn' (稳定可靠，5点关键点), 'yolov8' (更快，需要YOLOv8模型)
+    END2END_DETECTOR = 'mtcnn'
+    
+    # ROI类型配置
+    # 选择哪些ROI区域输入CNN-LSTM
+    END2END_ROI_TYPES = ['left_eye', 'right_eye', 'mouth']  # 双眼 + 嘴部
+    # END2END_ROI_TYPES = ['left_eye', 'right_eye', 'mouth', 'face']  # 包含整脸
+    
+    # ROI尺寸配置
+    # 眼睛ROI尺寸 (height, width)
+    END2END_EYE_SIZE = (64, 64)
+    # 嘴部ROI尺寸 (height, width)
+    END2END_MOUTH_SIZE = (96, 64)
+    # 面部ROI尺寸 (height, width)
+    END2END_FACE_SIZE = (128, 128)
+    
+    # ROI预处理
+    # 是否使用灰度图（减少计算量，保留纹理信息）
+    END2END_GRAYSCALE = True
+    # 归一化
+    END2END_NORMALIZE = True
+    
+    # CNN-LSTM模型架构参数
+    # CNN部分
+    END2END_CNN_LATENT_DIM = 256      # 每个ROI分支的潜在维度
+    END2END_CNN_FUSION_DIM = 512       # 多ROI融合后的维度
+    # 是否共享双眼的CNN权重（减少参数，提升泛化能力）
+    END2END_SHARE_CNN_WEIGHTS = True
+    
+    # LSTM部分
+    END2END_LSTM_HIDDEN_SIZE = 256     # LSTM隐藏层大小
+    END2END_LSTM_NUM_LAYERS = 2        # LSTM层数
+    END2END_LSTM_DROPOUT = 0.2         # LSTM Dropout
+    END2END_BIDIRECTIONAL_LSTM = False  # 是否使用双向LSTM
+    
+    # 分类头
+    END2END_NUM_CLASSES = 4            # 分类类别数
+    
+    # 序列参数
+    # 序列长度（帧数）- 比规则驱动更长，因为CNN需要更多上下文
+    END2END_SEQUENCE_LENGTH = 60
+    # 滑动窗口步长
+    END2END_STEP_SIZE = 30
+    # 帧间隔（降采样，减少计算量）
+    END2END_FRAME_INTERVAL = 1
+    
+    # 推理参数
+    # 推理间隔（每N帧推理一次，降低延迟）
+    END2END_INFERENCE_INTERVAL = 10
+    # 预测平滑因子（指数移动平均）
+    END2END_PREDICTION_SMOOTHING = 0.7
+    
+    # 数据预处理参数（离线）
+    # 有效帧比例阈值（低于此阈值的视频被丢弃）
+    END2END_VALID_FRAME_RATIO = 0.8
+    
+    # 训练参数
+    END2END_TRAIN_NUM_EPOCHS = 50
+    END2END_TRAIN_BATCH_SIZE = 16       # 端到端模型通常批次更小
+    END2END_TRAIN_LEARNING_RATE = 1e-4  # 端到端学习率通常更小
+    END2END_TRAIN_WEIGHT_DECAY = 1e-5
+    END2END_TRAIN_OPTIMIZER = 'adam'    # 可选: adam, adamw, sgd
+    END2END_EARLY_STOPPING_PATIENCE = 10
+    END2END_USE_CLASS_WEIGHTS = False
+    
+    # 模型保存
+    END2END_MODEL_DIR = "models/"
+    END2END_MODEL_NAME = "fatigue_end2end"
+    
+    # 数据目录
+    END2END_DATA_DIR = "data/end2end/"
+    END2END_VIDEO_DIR = "data/videos/"
+    
+    # ==========================================================================
+    # 系统架构对比
+    # ==========================================================================
+    # 规则驱动 (Rule-Based):
+    #   - 特征提取: 硬编码（EAR、PERCLOS、MAR等）
+    #   - 分类: 规则评分
+    #   - 优点: 可解释性强、无需训练
+    #   - 缺点: 固定阈值、适应性差
+    #
+    # 数据驱动 (Data-Driven):
+    #   - 特征提取: 硬编码特征
+    #   - 分类: LSTM/GRU
+    #   - 优点: 学习时序模式、个性化适配
+    #   - 缺点: 仍依赖手工特征
+    #
+    # 端到端 (End-to-End):
+    #   - 特征提取: CNN自动学习纹理特征
+    #   - 分类: CNN-LSTM
+    #   - 优点: 像素直接映射、自动特征、鲁棒性强
+    #   - 缺点: 需要大量数据、可解释性弱、计算量大
+    # ==========================================================================

@@ -5,8 +5,9 @@ numpy>=1.19.0
 torch>=1.10.0
 torchvision>=0.11.0
 
-# 深度学习人脸检测（可选）
-# facenet-pytorch>=2.5.0  # 用于MTCNN人脸检测器
+# 深度学习人脸检测
+facenet-pytorch>=2.5.0  # 用于MTCNN人脸检测器
+ultralytics>=8.0.0     # 用于YOLOv8人脸检测器
 
 # 数据处理
 pandas>=1.3.0
@@ -28,3 +29,18 @@ winsound  # Windows系统
 # 其他
 pyyaml>=6.0
 tqdm>=4.60.0
+
+# 端到端检测架构依赖
+# ===============================
+# YOLOv8 人脸检测:
+#   - ultralytics>=8.0.0 (已包含)
+#   - 需要下载 yolov8n-face.pt 或使用预训练模型
+#
+# MTCNN 人脸检测:
+#   - facenet-pytorch>=2.5.0 (已包含)
+#   - 自动下载预训练权重
+#
+# CNN-LSTM 模型:
+#   - torch>=1.10.0 (已包含)
+#   - torchvision>=0.11.0 (已包含)
+# ===============================
