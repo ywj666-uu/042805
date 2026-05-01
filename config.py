@@ -605,3 +605,441 @@ class Config:
     # └─────────────────────────────────────────────────────────────┘
     #
     # ==========================================================================
+    
+    # ==========================================================================
+    # 模型量化加速配置 (Model Quantization & Acceleration)
+    # ==========================================================================
+    # 适配长春智能座舱的异构计算芯片（地平线J5、华为昇腾等）
+    # 目标：车规级环境下达到30FPS实时性
+    # ==========================================================================
+    
+    # 是否启用模型量化加速
+    QUANTIZATION_ENABLED = False  # 默认禁用，需要根据硬件平台配置
+    
+    # 目标硬件平台
+    # 可选: 'cpu', 'cuda', 'onnx_cpu', 'onnx_cuda', 'tensorrt', 'ascend', 'horizon', 'auto'
+    QUANTIZATION_TARGET_PLATFORM = 'auto'
+    
+    # 量化模式
+    # 可选: 'fp32', 'fp16', 'int8', 'int8_qat'
+    QUANTIZATION_MODE = 'fp16'  # 默认使用FP16，平衡精度和性能
+    
+    # ========== ONNX配置 ==========
+    
+    # ONNX算子集版本
+    QUANTIZATION_ONNX_OPSET_VERSION = 11
+    
+    # 是否简化ONNX模型
+    QUANTIZATION_ONNX_SIMPLIFY = True
+    
+    # ONNX Runtime线程配置
+    QUANTIZATION_ONNX_INTRA_OP_THREADS = 4
+    QUANTIZATION_ONNX_INTER_OP_THREADS = 1
+    
+    # ========== TensorRT配置 ==========
+    
+    # TensorRT最大工作空间 (字节)
+    # 1GB = 1 << 30, 2GB = 1 << 31
+    QUANTIZATION_TRT_MAX_WORKSPACE = 1 << 30  # 1GB
+    
+    # INT8量化校准数据大小
+    QUANTIZATION_TRT_CALIBRATION_BATCHES = 100
+    
+    # ========== 华为昇腾配置 ==========
+    
+    # 昇腾模型输出路径
+    QUANTIZATION_ASCEND_OUTPUT_PATH = 'models/ascend/'
+    
+    # 昇腾ATC工具配置
+    QUANTIZATION_ASCEND_SOC_VERSION = 'Ascend310'  # 可选: Ascend310, Ascend910, Ascend310B
+    
+    # 输入格式
+    QUANTIZATION_ASCEND_INPUT_FORMAT = 'NCHW'
+    
+    # ========== 地平线J5配置 ==========
+    
+    # 地平线模型输出路径
+    QUANTIZATION_HORIZON_OUTPUT_PATH = 'models/horizon/'
+    
+    # 地平线工具链版本
+    QUANTIZATION_HORIZON_TOOLCHAIN_VERSION = '1.8.0'
+    
+    # 量化精度
+    QUANTIZATION_HORIZON_PRECISION = 'int8'  # 地平线推荐INT8
+    
+    # ========== 性能目标 ==========
+    
+    # 目标帧率 (FPS)
+    QUANTIZATION_TARGET_FPS = 30.0
+    
+    # 目标单帧推理时间 (毫秒)
+    QUANTIZATION_TARGET_INFERENCE_MS = 1000.0 / 30.0  # ~33.33ms
+    
+    # 基准测试参数
+    QUANTIZATION_BENCHMARK_WARMUP_RUNS = 10
+    QUANTIZATION_BENCHMARK_TEST_RUNS = 100
+    
+    # ========== 模型路径配置 ==========
+    
+    # 原始PyTorch模型路径
+    QUANTIZATION_ORIGINAL_MODEL_PATH = 'models/fatigue_classifier.pth'
+    
+    # 导出模型目录
+    QUANTIZATION_EXPORT_DIR = 'models/quantized/'
+    
+    # ONNX模型路径
+    QUANTIZATION_ONNX_MODEL_PATH = 'models/quantized/fatigue_model.onnx'
+    
+    # TensorRT引擎路径
+    QUANTIZATION_TRT_ENGINE_PATH = 'models/quantized/fatigue_model_fp16.engine'
+    
+    # INT8 TensorRT引擎路径
+    QUANTIZATION_TRT_INT8_ENGINE_PATH = 'models/quantized/fatigue_model_int8.engine'
+    
+    # ==========================================================================
+    # 云端-车端协同主动学习配置 (Cloud-Edge Active Learning)
+    # ==========================================================================
+    # 构建"云端-车端"协同的主动学习闭环
+    # - 车端：难例自动挖掘与上传
+    # - 云端：GAN数据扩充与模型迭代
+    # - OTA：模型版本管理与更新
+    # ==========================================================================
+    
+    # 是否启用主动学习
+    ACTIVE_LEARNING_ENABLED = False  # 默认禁用，需要云端基础设施
+    
+    # 车辆ID（用于云端识别）
+    ACTIVE_LEARNING_VEHICLE_ID = 'CC-001'  # Changchun-001
+    
+    # ========== 难例挖掘配置 ==========
+    
+    # 难例置信度阈值（低于此值视为难例）
+    ACTIVE_LEARNING_CONFIDENCE_THRESHOLD = 0.4
+    
+    # 极端光照阈值
+    ACTIVE_LEARNING_EXTREME_ILLUMINATION_LOW = 0.1
+    ACTIVE_LEARNING_EXTREME_ILLUMINATION_HIGH = 0.95
+    
+    # 预测冲突比例阈值
+    ACTIVE_LEARNING_PREDICTION_CONFLICT_RATIO = 0.3
+    
+    # 严重程度阈值
+    ACTIVE_LEARNING_SEVERITY_THRESHOLD = 0.5
+    
+    # 最大缓存难例数量
+    ACTIVE_LEARNING_MAX_CACHE_SIZE = 1000
+    
+    # ========== 长春地域特定难例类型配置 ==========
+    
+    # 是否启用冬季遮挡检测
+    ACTIVE_LEARNING_WINTER_OCCLUSION_DETECTION = True
+    
+    # 冬季温度阈值（摄氏度，低于此值可能有厚重冬装）
+    ACTIVE_LEARNING_WINTER_TEMPERATURE_THRESHOLD = 0.0
+    
+    # 冬季月份（可能下雪）
+    ACTIVE_LEARNING_WINTER_MONTHS = [11, 12, 1, 2, 3]  # 11月-3月
+    
+    # 强逆光检测阈值
+    ACTIVE_LEARNING_BACKLIGHT_ILLUMINATION_THRESHOLD = 80000  # lux
+    
+    # ========== 上传配置 ==========
+    
+    # 云端端点地址
+    ACTIVE_LEARNING_CLOUD_ENDPOINT = ''  # 例如: 'https://v2x.changchun.gov.cn/api'
+    
+    # 上传间隔（秒）
+    ACTIVE_LEARNING_UPLOAD_INTERVAL = 300  # 5分钟
+    
+    # 每批最大上传数量
+    ACTIVE_LEARNING_MAX_UPLOAD_BATCH = 50
+    
+    # 本地缓存目录
+    ACTIVE_LEARNING_CACHE_DIR = './edge_cache/hard_examples/'
+    
+    # 模型缓存目录
+    ACTIVE_LEARNING_MODEL_CACHE_DIR = './edge_cache/models/'
+    
+    # 是否启用后台自动上传
+    ACTIVE_LEARNING_BACKGROUND_UPLOAD_ENABLED = True
+    
+    # ========== GAN数据扩充配置 ==========
+    
+    # 是否使用GAN数据扩充
+    ACTIVE_LEARNING_USE_GAN_AUGMENTATION = True
+    
+    # 每个难例生成的变体数量
+    ACTIVE_LEARNING_GAN_VARIATIONS_PER_EXAMPLE = 5
+    
+    # GAN生成器模型路径
+    ACTIVE_LEARNING_GAN_GENERATOR_PATH = 'models/gan/generator.pth'
+    
+    # 简单数据增强类型（无GAN时使用）
+    ACTIVE_LEARNING_SIMPLE_AUGMENTATIONS = [
+        'brightness',   # 亮度调整
+        'contrast',     # 对比度调整
+        'noise',        # 添加噪声
+        'rotate'        # 小角度旋转
+    ]
+    
+    # ========== 模型版本管理配置 ==========
+    
+    # 自动检查模型更新间隔（秒）
+    ACTIVE_LEARNING_MODEL_CHECK_INTERVAL = 3600  # 1小时
+    
+    # 是否自动下载更新
+    ACTIVE_LEARNING_AUTO_DOWNLOAD_UPDATE = True
+    
+    # 是否自动部署新版本
+    ACTIVE_LEARNING_AUTO_DEPLOY = False  # 手动确认部署
+    
+    # 当前运行的模型版本
+    ACTIVE_LEARNING_CURRENT_MODEL_VERSION = 'v1.0.0'
+    
+    # ==========================================================================
+    # V2X云控平台配置 (V2X Cloud Control Platform)
+    # ==========================================================================
+    # 接入长春市智能网联汽车云控平台
+    # 利用V2X技术获取周边环境光照与天气数据
+    # 实现从"单车视觉感知"向"群体环境预判"的跨越
+    # ==========================================================================
+    
+    # 是否启用V2X云控平台
+    V2X_ENABLED = False  # 默认禁用，需要V2X硬件支持
+    
+    # 车辆ID
+    V2X_VEHICLE_ID = 'CC-001'
+    
+    # ========== 连接配置 ==========
+    
+    # 云控平台地址
+    V2X_CLOUD_ENDPOINT = ''  # 例如: 'https://v2x.changchun.gov.cn'
+    
+    # 连接类型
+    # 可选: 'dsrc', 'lte_v2x', '5g_v2x', 'cloud'
+    V2X_CONNECTION_TYPE = '5g_v2x'
+    
+    # 是否启用模拟模式（无真实V2X设备时使用）
+    V2X_SIMULATION_MODE = True
+    
+    # ========== 数据接收配置 ==========
+    
+    # 数据接收轮询间隔（毫秒）
+    V2X_POLL_INTERVAL_MS = 100
+    
+    # 缓存大小
+    V2X_CACHE_SIZE = 1000
+    
+    # ========== 周边车辆数据配置 ==========
+    
+    # 周边车辆搜索半径（公里）
+    V2X_NEARBY_VEHICLES_RADIUS_KM = 1.0
+    
+    # 最大返回车辆数量
+    V2X_MAX_NEARBY_VEHICLES = 20
+    
+    # ========== 光照数据配置 ==========
+    
+    # RSU光照数据搜索半径（公里）
+    V2X_ILLUMINATION_RADIUS_KM = 2.0
+    
+    # 光照变化预警阈值（lux/秒）
+    V2X_ILLUMINATION_CHANGE_ALERT_THRESHOLD = 100
+    
+    # 隧道/树荫光照突变检测阈值（lux）
+    V2X_ILLUMINATION_ABRUPT_CHANGE_THRESHOLD = 10000
+    
+    # ========== 天气数据配置 ==========
+    
+    # RSU天气数据搜索半径（公里）
+    V2X_WEATHER_RADIUS_KM = 5.0
+    
+    # 长春市区域边界（用于模拟数据）
+    V2X_CHANGCHUN_BOUNDS = {
+        'min_lat': 43.5,
+        'max_lat': 44.5,
+        'min_lon': 125.0,
+        'max_lon': 126.0
+    }
+    
+    # 长春市中心坐标
+    V2X_CHANGCHUN_CENTER = {
+        'lat': 43.88,
+        'lon': 125.32
+    }
+    
+    # ========== 群体环境预判配置 ==========
+    
+    # 预判半径（公里）
+    V2X_PREDICTION_RADIUS_KM = 2.0
+    
+    # 预判时间（秒）
+    V2X_PREDICTION_LOOKAHEAD_SECONDS = 30.0
+    
+    # 光照趋势历史长度
+    V2X_ILLUMINATION_HISTORY_LENGTH = 50
+    
+    # 预判历史长度
+    V2X_PREDICTION_HISTORY_LENGTH = 100
+    
+    # ========== 预警配置 ==========
+    
+    # 隧道入口预警提前时间（秒）
+    V2X_TUNNEL_ALERT_TIME_SECONDS = 10.0
+    
+    # 隧道入口预警提前距离（公里）
+    V2X_TUNNEL_ALERT_DISTANCE_KM = 0.5
+    
+    # 日落光照增强提前时间（秒）
+    V2X_SUNSET_ENHANCE_TIME_SECONDS = 1800  # 30分钟
+    
+    # ========== 长春市冬季特殊配置 ==========
+    
+    # 是否启用冬季模式
+    V2X_WINTER_MODE_ENABLED = True
+    
+    # 冬季自动检测月份
+    V2X_WINTER_MONTHS = [11, 12, 1, 2, 3]
+    
+    # 积雪路面预警温度阈值（摄氏度）
+    V2X_SNOW_WARNING_TEMPERATURE = 2.0
+    
+    # 冰雪反射光照系数
+    V2X_SNOW_REFLECTION_FACTOR = 0.5  # 雪地反射增加50%光照
+    
+    # ========== 回调配置 ==========
+    
+    # 是否启用消息回调
+    V2X_ENABLE_CALLBACKS = True
+    
+    # 回调类型
+    V2X_CALLBACK_TYPES = [
+        'all',          # 所有消息
+        'illumination', # 光照数据
+        'weather',      # 天气数据
+        'vehicle'       # 车辆数据
+    ]
+    
+    # ==========================================================================
+    # 完整系统架构总览
+    # ==========================================================================
+    #
+    # 长春市L4级驾驶员辅助安全底座架构：
+    #
+    # ┌─────────────────────────────────────────────────────────────────────────┐
+    # │                        应用层 (Application Layer)                         │
+    # │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐   │
+    # │  │  疲劳检测     │  │  预警系统     │  │  数据记录     │  │  OTA更新     │   │
+    # │  │  FatigueDet  │  │  AlertSystem │  │  DataLogger  │  │  OTAManager  │   │
+    # │  └─────────────┘  └─────────────┘  └─────────────┘  └─────────────┘   │
+    # └─────────────────────────────────────────────────────────────────────────┘
+    #                                    │
+    # ┌─────────────────────────────────────────────────────────────────────────┐
+    # │                        决策层 (Decision Layer)                            │
+    # │  ┌─────────────────────────────────────────────────────────────────────┐ │
+    # │  │  EnvironmentalDecisionMaker + GroupEnvironmentPredictor              │ │
+    # │  │  - 眼睛状态决策 (open/closed/blinking)                               │ │
+    # │  │  - 疲劳状态决策 (alert/mild/moderate/severe)                        │ │
+    # │  │  - 群体环境预判 (V2X数据融合)                                         │ │
+    # │  │  - 光照/天气/路面综合判断                                             │ │
+    # │  └─────────────────────────────────────────────────────────────────────┘ │
+    # └─────────────────────────────────────────────────────────────────────────┘
+    #                                    │
+    # ┌─────────────────────────────────────────────────────────────────────────┐
+    # │                     环境感知门控层 (Environmental Gating Layer)           │
+    # │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐         │
+    # │  │ Environmental-  │  │ Illumination-   │  │ HardExample-    │         │
+    # │  │ Gating          │  │ Sensor          │  │ Miner           │         │
+    # │  │                 │  │                 │  │                 │         │
+    # │  │ - 动态阈值调整   │  │ - 硬件传感器     │  │ - 低置信度检测   │         │
+    # │  │ - 光照权重调整   │  │ - 摄像头估计     │  │ - 极端光照检测   │         │
+    # │  │ - 冬季模式触发   │  │ - 模拟传感器     │  │ - 遮挡检测       │         │
+    # │  │ - 雾天模式触发   │  │                 │  │ - 预测冲突检测   │         │
+    # │  └─────────────────┘  └─────────────────┘  └─────────────────┘         │
+    # └─────────────────────────────────────────────────────────────────────────┘
+    #                                    │
+    # ┌─────────────────────────────────────────────────────────────────────────┐
+    # │                    特征融合层 (Feature Fusion Layer)                      │
+    # │  ┌─────────────────────────────────────────────────────────────────────┐ │
+    # │  │ CrossAttentionFusionNetwork                                          │ │
+    # │  │                                                                       │ │
+    # │  │ DualStreamViT:                                                        │ │
+    # │  │   - 可见光流 + NIR流                                                  │ │
+    # │  │   - 共享Patch嵌入                                                     │ │
+    # │  │   - Cross-Attention跨模态交互                                         │ │
+    # │  │                                                                       │ │
+    # │  │ DynamicFusionLayer:                                                   │ │
+    # │  │   - 光照映射权重 (暗光→可见光权重高)                                   │ │
+    # │  │   - 可学习融合门控 (可选)                                             │ │
+    # │  │   - 多任务输出 (状态/睁开度/眨眼)                                     │ │
+    # │  └─────────────────────────────────────────────────────────────────────┘ │
+    # └─────────────────────────────────────────────────────────────────────────┘
+    #                                    │
+    # ┌─────────────────────────────────────────────────────────────────────────┐
+    # │                      输入层 (Input Layer)                                 │
+    # │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐         │
+    # │  │ DualSpectral-   │  │ ChangchunV2X-   │  │ CloudEdge-      │         │
+    # │  │ CameraManager   │  │ Client          │  │ Coordinator     │         │
+    # │  │                 │  │                 │  │                 │         │
+    # │  │ - 可见光摄像头   │  │ - 周边车辆数据  │  │ - 难例上传       │         │
+    # │  │ - NIR摄像头      │  │ - RSU光照数据   │  │ - 模型下载       │         │
+    # │  │ - 同步捕获       │  │ - RSU天气数据   │  │ - 版本管理       │         │
+    # │  │ - 图像对齐       │  │ - 群体预判      │  │ - OTA更新        │         │
+    # │  └─────────────────┘  └─────────────────┘  └─────────────────┘         │
+    # └─────────────────────────────────────────────────────────────────────────┘
+    #                                    │
+    # ┌─────────────────────────────────────────────────────────────────────────┐
+    # │                      云端 (Cloud Platform)                               │
+    # │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐         │
+    # │  │  训练平台        │  │  数据平台        │  │  OTA平台         │         │
+    # │  │ Training        │  │ Data            │  │ OTA             │         │
+    # │  │ Platform        │  │ Platform        │  │ Platform        │         │
+    # │  │                 │  │                 │  │                 │         │
+    # │  │ - 模型重训练     │  │ - 难例存储       │  │ - 版本管理       │         │
+    # │  │ - 微调           │  │ - GAN数据扩充    │  │ - 灰度发布       │         │
+    # │  │ - 验证测试       │  │ - 标注工具       │  │ - 全量推送       │         │
+    # │  └─────────────────┘  └─────────────────┘  └─────────────────┘         │
+    # └─────────────────────────────────────────────────────────────────────────┘
+    #
+    # ==========================================================================
+    
+    # ==========================================================================
+    # 系统架构对比（最终版）
+    # ==========================================================================
+    
+    # 架构演进：
+    # V1.0 - 规则驱动 (Rule-Based):
+    #   - 特征: EAR、PERCLOS、MAR等硬编码
+    #   - 局限: 固定阈值、适应性差、墨镜失效
+    
+    # V2.0 - 数据驱动 (Data-Driven):
+    #   - 特征: 硬编码特征
+    #   - 分类: LSTM/GRU
+    #   - 局限: 仍依赖手工特征、墨镜失效
+    
+    # V3.0 - 端到端 (End-to-End):
+    #   - 特征: CNN自动学习纹理特征
+    #   - 分类: CNN-LSTM
+    #   - 局限: 需要大量数据、墨镜失效
+    
+    # V4.0 - NIR穿透架构 (NIR Penetration):
+    #   - 摄像头: 近红外(NIR)摄像头
+    #   - 特征: 血管热辐射特征
+    #   - 图像翻译: CycleGAN (NIR → Visible)
+    #   - 时序预测: ViT-LSTM (替代光流)
+    #   - 优势: 物理穿透深色墨镜、对光照不敏感
+    #   - 局限: 单模态、无环境感知
+    
+    # V5.0 - 多光谱融合感知 (Multi-Spectral Fusion) - 当前
+    #   - 输入: 可见光+NIR双流同步输入
+    #   - 融合: Cross-Attention动态融合
+    #   - 门控: 环境感知门控动态调整阈值
+    #   - 优势: 全光照范围自适应、平滑过渡
+    
+    # V6.0 - 量化加速+主动学习+V2X群体预判 (Quantization + AL + V2X) - 当前升级
+    #   - 量化加速: ONNX/TensorRT/昇腾/地平线适配，30FPS实时
+    #   - 主动学习: 云端-车端协同，难例自动挖掘，GAN扩充
+    #   - V2X群体预判: 长春市智能网联平台接入，群体环境预判
+    #   - 目标: 长春地域适应性的L4级驾驶员辅助安全底座
+    
+    # ==========================================================================
